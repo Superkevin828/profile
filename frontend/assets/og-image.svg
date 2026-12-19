@@ -1,9 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#14243a"/></linearGradient></defs>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#000000"/>
+      <stop offset="1" stop-color="#1a1408"/>
+    </linearGradient>
+  </defs>
   <rect width="1200" height="630" fill="url(#g)"/>
-  <g opacity=".12" stroke="#5cffb1" stroke-width="1"><path d="M0 100h1200M0 200h1200M0 300h1200M0 400h1200M0 500h1200M100 0v630M200 0v630M300 0v630M400 0v630M500 0v630M600 0v630M700 0v630M800 0v630M900 0v630M1000 0v630M1100 0v630"/></g>
-  <text x="80" y="210" fill="#5cffb1" font-family="monospace" font-size="28">// FULL-STACK DEVELOPER</text>
-  <text x="80" y="320" fill="#e9f0f7" font-family="sans-serif" font-weight="700" font-size="86">Lyavala Kevin</text>
-  <text x="80" y="390" fill="#98a7b8" font-family="sans-serif" font-size="34">Superkevin · Busitema University · Jinja, Uganda</text>
-  <rect x="80" y="450" width="280" height="64" rx="12" fill="#5cffb1"/><text x="220" y="492" text-anchor="middle" fill="#04120c" font-family="monospace" font-weight="700" font-size="28">superkevin.dev</text>
+  <g opacity=".14" stroke="#f5c542" stroke-width="1"><path d="M0 100h1200M0 200h1200M0 300h1200M0 400h1200M0 500h1200M100 0v630M200 0v630M300 0v630M400 0v630M500 0v630M600 0v630M700 0v630M800 0v630M900 0v630M1000 0v630M1100 0v630"/></g>
+  <text x="80" y="210" fill="#f5c542" font-family="monospace" font-size="28">// FULL-STACK DEVELOPER</text>
+  <text x="80" y="320" fill="#f6f0e0" font-family="sans-serif" font-weight="700" font-size="86">Lyavala Kevin</text>
+  <text x="80" y="390" fill="#a8a08c" font-family="sans-serif" font-size="34">Superkevin · Busitema University · Jinja, Uganda</text>
+  <rect x="80" y="450" width="280" height="64" rx="12" fill="#f5c542"/><text x="220" y="492" text-anchor="middle" fill="#000000" font-family="monospace" font-weight="700" font-size="28">superkevin.dev</text>
 </svg>

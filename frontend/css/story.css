@@ -1,22 +1,22 @@
-.story { position: fixed; inset: 0; z-index: 150; background: #05080d; display: flex; flex-direction: column; touch-action: none; user-select: none; }
-.story__bars { position: absolute; inset: 12px 12px auto; z-index: 3; display: flex; gap: 4px; }
-.story__seg { flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,.28); overflow: hidden; }
-.story__fill { display: block; width: 100%; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+.story { position: fixed; inset: 0; z-index: 150; background: #000; display: flex; flex-direction: column; touch-action: none; user-select: none; padding: var(--safe-top) 0 var(--safe-bottom); }
+.story__bars { position: absolute; inset: calc(12px + var(--safe-top)) 12px auto; z-index: 3; display: flex; gap: 4px; }
+.story__seg { flex: 1; height: 3px; border-radius: 99px; background: rgba(246,240,224,.28); overflow: hidden; }
+.story__fill { display: block; width: 100%; height: 100%; background: #f6f0e0; transform: scaleX(0); transform-origin: left; }
 .story__seg.is-done .story__fill { transform: scaleX(1); }
-.story__header { position: absolute; inset: 28px 14px auto; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: #fff; }
-.story__brand { font-size: .72rem; letter-spacing: .12em; opacity: .85; }
+.story__header { position: absolute; inset: calc(28px + var(--safe-top)) 14px auto; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: #f6f0e0; }
+.story__brand { font-size: .72rem; letter-spacing: .12em; opacity: .9; }
 .story__time { font-size: .72rem; opacity: .75; }
-.story__close { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; }
-.story__stage { flex: 1; width: min(100%, 560px); margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
-.story__stage img { max-height: 78vh; width: auto; object-fit: contain; border-radius: 6px; }
-.story__caption { position: absolute; bottom: 7vh; left: 1rem; right: 1rem; text-align: center; color: #fff; font-size: 1rem; text-shadow: 0 2px 12px #000; }
+.story__close { border-color: rgba(246,240,224,.25); background: rgba(246,240,224,.08); color: #f6f0e0; min-width: 44px; min-height: 44px; }
+.story__stage { flex: 1; width: min(100%, 560px); margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 72px 1rem 64px; }
+.story__stage img { max-height: 72dvh; width: auto; max-width: 100%; object-fit: contain; border-radius: 8px; }
+.story__caption { position: absolute; bottom: max(7dvh, 24px); left: 1rem; right: 1rem; text-align: center; color: #f6f0e0; font-size: 1rem; line-height: 1.5; text-shadow: 0 2px 12px #000; }
 .story__emoji { font-size: clamp(4rem, 16vw, 8rem); line-height: 1; animation: pop .5s var(--ease); }
-.story__bigtext { color: #fff; font-size: clamp(1.6rem, 6vw, 3rem); font-weight: 700; text-align: center; max-width: 18ch; margin-top: 1rem; line-height: 1.15; }
+.story__bigtext { color: #f6f0e0; font-size: clamp(1.5rem, 6vw, 3rem); font-weight: 700; text-align: center; max-width: 18ch; margin-top: 1rem; line-height: 1.2; overflow-wrap: break-word; }
 .story--text .story__bigtext, .story__stage--text .story__bigtext { max-width: 22ch; }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
-.story__nav { position: absolute; top: 70px; bottom: 60px; z-index: 2; border: 0; background: transparent; }
+.story__nav { position: absolute; top: 76px; bottom: 60px; z-index: 2; border: 0; background: transparent; min-width: 44px; }
 .story__nav--prev { left: 0; width: 33%; }
 .story__nav--next { right: 0; width: 67%; }
-.story__hint { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.45); font-size: .66rem; }
+.story__hint { position: absolute; bottom: calc(12px + var(--safe-bottom)); left: 0; right: 0; text-align: center; color: rgba(246,240,224,.5); font-size: .68rem; padding: 0 1rem; }
 .story.is-paused .story__fill { filter: brightness(.7); }
 .story:focus { outline: none; }

@@ -7,7 +7,7 @@ compatibility_flags = ["nodejs_compat"]
 directory = "../frontend"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/api/*", "/article", "/sitemap.xml", "/", "/index.html"]
+run_worker_first = ["/api/*", "/article", "/sitemap.xml", "/", "/index.html", "/admin", "/admin/"]
 
 [vars]
 SUPABASE_URL = "https://vorbsaekbtxhsgupeqqp.supabase.co"

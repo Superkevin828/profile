@@ -3,7 +3,7 @@ import { get, post, put, del, upload } from '/js/api.js';
 import { bindSubmit, formValue, removeRow, actionButton } from './shared.js';
 
 const emojis = ['🚀', '😎', '🔥', '💡', '🛠️', '☕', '🎧', '💻', '📚', '🧠', '⚡', '🌙', '🎯', '🙌', '🐛', '✅'];
-const colors = ['#123243', '#1b3a2f', '#3b2340', '#3a2a18', '#183052', '#4a1f2a', '#263238'];
+const colors = ['#1a1408', '#2a2108', '#3a2e10', '#1f1a10', '#000000', '#2b1a10', '#1a1200'];
 let type = 'text';
 let bg = colors[0];
 

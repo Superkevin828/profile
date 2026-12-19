@@ -37,6 +37,21 @@ function getCookie(request, name) {
   return '';
 }
 
+const COOKIE_FLAGS = 'Path=/; HttpOnly; Secure; SameSite=Lax';
+const pendingCookies = new WeakMap();
+
+function sessionCookies(session) {
+  const list = [`sb_token=${encodeURIComponent(session.access_token)}; ${COOKIE_FLAGS}; Max-Age=604800`];
+  if (session.refresh_token) list.push(`sb_refresh=${encodeURIComponent(session.refresh_token)}; ${COOKIE_FLAGS}; Max-Age=2592000`);
+  return list;
+}
+
+function withCookies(response, cookies = []) {
+  if (!cookies.length) return response;
+  const headers = new Headers(response.headers);
+  for (const c of cookies) headers.append('Set-Cookie', c);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 
 function assertCsrf(request) {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
@@ -125,13 +140,29 @@ function makeItem(body, defaults = {}) {
 
 async function requireAdmin(request, env, sb) {
   assertCsrf(request);
+  let user = null;
   const token = getCookie(request, 'sb_token');
-  if (!token) throw new HttpError(401, 'Not authenticated');
-  const { data, error } = await sb.auth.getUser(token);
-  if (error || !data?.user?.email) throw new HttpError(401, 'Not authenticated');
-  const email = String(data.user.email).toLowerCase();
+  if (token) {
+    const { data, error } = await sb.auth.getUser(token);
+    if (!error && data?.user?.email) user = data.user;
+  }
+  // Access tokens last ~1h: renew from the refresh cookie.
+  // MUST use a separate client: refreshSession() stores the user session on the client,
+  // which would downgrade `sb` from service-role to an RLS-restricted user.
+  if (!user) {
+    const refresh = getCookie(request, 'sb_refresh');
+    if (refresh) {
+      const { data, error } = await getSupabase(env).auth.refreshSession({ refresh_token: refresh });
+      if (!error && data?.session?.access_token && data?.user?.email) {
+        user = data.user;
+        pendingCookies.set(request, sessionCookies(data.session));
+      }
+    }
+  }
+  if (!user) throw new HttpError(401, 'Not authenticated');
+  const email = String(user.email).toLowerCase();
   if (email !== String(env.ADMIN_EMAIL || '').toLowerCase()) throw new HttpError(403, 'Forbidden');
-  return { id: data.user.id, email };
+  return { id: user.id, email };
 }
 
 async function handleLogin(request, env, sb) {
@@ -142,13 +173,14 @@ async function handleLogin(request, env, sb) {
   if (!email || email !== String(env.ADMIN_EMAIL || '').toLowerCase() || !password) throw new HttpError(401, 'Invalid credentials');
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error || !data?.session?.access_token) throw new HttpError(401, 'Invalid credentials');
-  const cookie = `sb_token=${encodeURIComponent(data.session.access_token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`;
-  return json({ ok: true, user: { email } }, 200, { 'Set-Cookie': cookie });
+  return withCookies(json({ ok: true, user: { email } }), sessionCookies(data.session));
 }
 
 function handleLogout() {
-  const cookie = 'sb_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
-  return json({ ok: true }, 200, { 'Set-Cookie': cookie });
+  return withCookies(json({ ok: true }), [
+    `sb_token=; ${COOKIE_FLAGS}; Max-Age=0`,
+    `sb_refresh=; ${COOKIE_FLAGS}; Max-Age=0`
+  ]);
 }
 
 function enforceSize(file, kind) {
@@ -164,17 +196,23 @@ async function uploadToStorage(request, env, sb, folder, kind) {
   const file = form.get('file');
   if (!file || typeof file.arrayBuffer !== 'function') throw new HttpError(400, 'file is required');
   const type = file.type || 'application/octet-stream';
-  if (kind === 'image' && !type.startsWith('image/')) throw new HttpError(400, 'File must be an image');
-  if (kind === 'pdf' && type !== 'application/pdf') throw new HttpError(400, 'File must be a PDF');
-  enforceSize(file, kind);
+  let actual = kind;
+  if (kind === 'media') {
+    if (type === 'application/pdf') actual = 'pdf';
+    else if (type.startsWith('image/')) actual = 'image';
+    else throw new HttpError(400, 'File must be an image or a PDF');
+  }
+  if (actual === 'image' && !type.startsWith('image/')) throw new HttpError(400, 'File must be an image');
+  if (actual === 'pdf' && type !== 'application/pdf') throw new HttpError(400, 'File must be a PDF');
+  enforceSize(file, actual);
   const bytes = new Uint8Array(await file.arrayBuffer());
-  enforceSize({ size: bytes.byteLength }, kind);
+  enforceSize({ size: bytes.byteLength }, actual);
   const safeName = String(file.name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
   const path = `${folder}/${crypto.randomUUID()}-${safeName}`;
   const { error } = await sb.storage.from('media').upload(path, bytes, { contentType: type, upsert: true });
   if (error) throw new HttpError(502, 'Upload failed');
   const { data } = sb.storage.from('media').getPublicUrl(path);
-  return { url: data.publicUrl, type: kind === 'pdf' ? 'pdf' : 'image' };
+  return { url: data.publicUrl, type: actual === 'pdf' ? 'pdf' : 'image' };
 }
 
 async function handleProfile(request, env, sb) {
@@ -261,7 +299,7 @@ async function handleProjects(request, env, sb, tail) {
 async function handleCertificates(request, env, sb, tail) {
   if (request.method === 'GET') return json(sortCertificates(await getList(sb, 'certificates')));
   if (request.method === 'POST' && tail[0] === 'upload') {
-    const up = await uploadToStorage(request, env, sb, 'certificates', 'pdf');
+    const up = await uploadToStorage(request, env, sb, 'certificates', 'media');
     return json({ url: up.url, type: up.type }, 201);
   }
   await requireAdmin(request, env, sb);
@@ -417,7 +455,7 @@ async function handleMessages(request, env, sb, tail) {
     return json(data || []);
   }
   const id = tail[0];
-  if (request.method === 'PUT') {
+  if (request.method === 'PUT' || request.method === 'PATCH') {
     const body = await readJson(request);
     const { data, error } = await sb.from('messages').update({ read: body.read !== false }).eq('id', id).select('*').single();
     if (error) throw new HttpError(500, 'Failed to update message');
@@ -434,9 +472,10 @@ async function handleMessages(request, env, sb, tail) {
 async function routeApi(request, env, url) {
   const path = url.pathname.replace(/^\/api\/?/, '/');
   const method = request.method;
+  if (path === '/health' && method === 'GET') {
+    return json({ ok: true, configured: Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY), adminEmail: Boolean(env.ADMIN_EMAIL), time: now() });
+  }
   const sb = getSupabase(env);
-
-  if (path === '/health' && method === 'GET') return json({ ok: true, time: now() });
   if (path === '/auth/login' && method === 'POST') return handleLogin(request, env, sb);
   if (path === '/auth/logout' && method === 'POST') { assertCsrf(request); return handleLogout(); }
   if (path === '/auth/me' && method === 'GET') return json({ ok: true, user: await requireAdmin(request, env, sb) });
@@ -653,7 +692,7 @@ export default {
         if (request.method === 'OPTIONS') {
           return new Response(null, { status: 204, headers: { ...SECURITY_HEADERS, 'Cache-Control': 'no-store' } });
         }
-        const response = await routeApi(request, env, url);
+        const response = withCookies(await routeApi(request, env, url), pendingCookies.get(request));
         const headers = new Headers(response.headers);
         for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
         headers.set('Cache-Control', 'no-store');
@@ -687,7 +726,7 @@ export default {
       const status = err instanceof HttpError ? err.status : 500;
       const message = err instanceof HttpError ? err.message : 'Internal server error';
       if (!(err instanceof HttpError)) console.error(err);
-      return withSecurity(json({ error: message }, status));
+      return withCookies(withSecurity(json({ error: message }, status)), pendingCookies.get(request));
     }
   }
 };

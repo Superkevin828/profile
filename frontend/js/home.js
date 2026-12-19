@@ -6,21 +6,6 @@ import { bindStatusRing } from './story.js';
 
 const roles = ['Full-Stack Developer', 'Computer Engineering Student', 'Systems Builder', 'Embedded Tinkerer'];
 
-function initNav() {
-  const toggle = $('.hamburger');
-  const links = $('.nav-links');
-  toggle?.addEventListener('click', () => {
-    const open = links.classList.toggle('is-open');
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-  document.addEventListener('click', e => {
-    if (!e.target.closest('.site-header')) {
-      links?.classList.remove('is-open');
-      toggle?.setAttribute('aria-expanded', 'false');
-    }
-  });
-}
-
 function typeRoles() {
   const target = $('.typed');
   if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -209,7 +194,6 @@ function initContact() {
 
 async function init() {
   initTheme();
-  initNav();
   typeRoles();
   initLightbox();
   initContact();

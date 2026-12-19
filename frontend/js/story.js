@@ -81,12 +81,12 @@ function renderItem() {
     if (next?.image_url) { const pre = new Image(); pre.src = next.image_url; }
   } else if (item.type === 'feeling') {
     stage.classList.add('story__stage--feeling');
-    stage.style.background = 'linear-gradient(150deg, #103b31, #123456 70%, #1b1740)';
+    stage.style.background = 'linear-gradient(150deg, #2a2108, #14110a 70%, #000000)';
     stage.append(el('div', { class: 'story__emoji', text: item.emoji || '✨' }));
     stage.append(el('p', { class: 'story__bigtext', text: item.text || 'Feeling good' }));
   } else {
     stage.classList.add('story__stage--text');
-    stage.style.background = item.bg_color || '#123243';
+    stage.style.background = item.bg_color || '#1a1408';
     stage.append(el('p', { class: 'story__bigtext', text: item.text || '' }));
   }
   renderBars();

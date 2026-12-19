@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dashboard — Admin</title><meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/home.css"><link rel="stylesheet" href="/css/story.css"><link rel="stylesheet" href="/admin/admin.css">
   <script src="/js/vendor/marked.min.js" defer></script>
@@ -12,7 +13,8 @@
 </head>
 <body>
 <div class="admin-body">
-  <aside class="admin-sidebar">
+  <div class="admin-sidebar-overlay" id="admin-sidebar-overlay" hidden></div>
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sidebar">
     <div class="admin-brand"><span class="brand-mark">&gt;_</span> admin</div>
     <nav class="admin-nav" aria-label="Admin sections">
       <button type="button" data-section="overview" class="is-active">Overview</button>
@@ -33,7 +35,7 @@
   <div class="admin-main">
     <header class="admin-topbar">
       <div>
-        <button class="icon-btn mobile-admin-toggle" type="button" aria-label="Toggle sidebar">☰</button>
+        <button class="icon-btn mobile-admin-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="admin-sidebar">☰</button>
         <h1 id="section-title">Overview</h1>
       </div>
       <span class="mono muted">superkevin.dev / admin</span>

@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "mobile-first-design": {
+      "commit": "2f4f79f84d87bb52fa492874e2584be67ad04196",
+      "computedHash": "f585acb70cb5388824bb60f5f2c48b578e19f164c786acf60270d3ecd26c2c7e",
+      "skillPath": "plugins/mobile-first-design/skills/mobile-first-design/SKILL.md",
+      "source": "secondsky/claude-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

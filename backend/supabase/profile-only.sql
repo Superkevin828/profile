@@ -78,3 +78,13 @@ on conflict (id) do nothing;
 drop policy if exists "public read profile media" on storage.objects;
 create policy "public read profile media" on storage.objects
   for select using (bucket_id = 'media');
+
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  name text,
+  email text,
+  body text,
+  read boolean default false,
+  created_at timestamptz default now()
+);
+alter table public.messages enable row level security;
