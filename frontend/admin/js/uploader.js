@@ -57,6 +57,14 @@ async function compressImage(file, { maxSide = 1600, quality = 0.82 } = {}) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+async function prepareImageForUpload(file, options) {
+  try {
+    return { file: await compressImage(file, options), error: null };
+  } catch (error) {
+    return { file, error };
+  }
+}
+
 export function createUploadUI(container, opts = {}) {
   const cfg = {
     endpoint: opts.endpoint,
@@ -132,6 +140,14 @@ export function createUploadUI(container, opts = {}) {
       img.alt = file.name;
       img.src = URL.createObjectURL(file);
       img.onload = () => URL.revokeObjectURL(img.src);
+      img.onerror = () => {
+        URL.revokeObjectURL(img.src);
+        const row = document.createElement('div');
+        row.className = 'upload-preview__file';
+        row.innerHTML = `${icon('file')}<div><div class="upload-preview__name"></div><div class="upload-preview__meta">${bytes(file.size)}</div></div>`;
+        row.querySelector('.upload-preview__name').textContent = file.name;
+        preview.replaceChildren(row);
+      };
       preview.append(img, Object.assign(document.createElement('div'), { className: 'upload-preview__meta', textContent: `${file.name} · ${bytes(file.size)}` }));
     } else {
       const row = document.createElement('div');
@@ -168,12 +184,18 @@ export function createUploadUI(container, opts = {}) {
     let toSend = file;
     try {
       busy = true; setBusy(1); setButtons(true); cfg.onStart(file);
+      let optimizationFailed = false;
       if (file.type.startsWith('image/') && file.type !== 'image/gif') {
         setStatus(`${icon('spinner')} Optimizing image…`, 'info');
-        toSend = await compressImage(file, { maxSide: cfg.maxSide, quality: 0.82 });
+        const prepared = await prepareImageForUpload(file, { maxSide: cfg.maxSide, quality: 0.82 });
+        toSend = prepared.file;
+        if (prepared.error) {
+          optimizationFailed = true;
+          console.warn('Image optimization failed; uploading the original file.', prepared.error);
+        }
         if (toSend !== file) showPreview(toSend);
       }
-      setStatus('');
+      setStatus(optimizationFailed ? `${icon('alert')} Could not optimize this image; uploading the original file.` : '');
       progressWrap.hidden = false; resetProgress();
       controller = new AbortController();
       const result = await uploadWithProgress(cfg.endpoint, toSend, {
