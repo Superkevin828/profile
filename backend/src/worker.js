@@ -37,21 +37,6 @@ function getCookie(request, name) {
   return '';
 }
 
-const COOKIE_FLAGS = 'Path=/; HttpOnly; Secure; SameSite=Lax';
-const pendingCookies = new WeakMap();
-
-function sessionCookies(session) {
-  const list = [`sb_token=${encodeURIComponent(session.access_token)}; ${COOKIE_FLAGS}; Max-Age=604800`];
-  if (session.refresh_token) list.push(`sb_refresh=${encodeURIComponent(session.refresh_token)}; ${COOKIE_FLAGS}; Max-Age=2592000`);
-  return list;
-}
-
-function withCookies(response, cookies = []) {
-  if (!cookies.length) return response;
-  const headers = new Headers(response.headers);
-  for (const c of cookies) headers.append('Set-Cookie', c);
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
-}
 
 function assertCsrf(request) {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
@@ -138,6 +123,23 @@ function makeItem(body, defaults = {}) {
   return { id: crypto.randomUUID(), created_at: now(), ...defaults, ...body };
 }
 
+const COOKIE_FLAGS = 'Path=/; HttpOnly; Secure; SameSite=Lax';
+// Cookies that requireAdmin wants to (re)issue after silently refreshing an expired session.
+const pendingCookies = new WeakMap();
+
+function sessionCookies(session) {
+  const list = [`sb_token=${encodeURIComponent(session.access_token)}; ${COOKIE_FLAGS}; Max-Age=604800`];
+  if (session.refresh_token) list.push(`sb_refresh=${encodeURIComponent(session.refresh_token)}; ${COOKIE_FLAGS}; Max-Age=2592000`);
+  return list;
+}
+
+function withCookies(response, cookies = []) {
+  if (!cookies.length) return response;
+  const headers = new Headers(response.headers);
+  for (const c of cookies) headers.append('Set-Cookie', c);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 async function requireAdmin(request, env, sb) {
   assertCsrf(request);
   let user = null;
@@ -146,8 +148,8 @@ async function requireAdmin(request, env, sb) {
     const { data, error } = await sb.auth.getUser(token);
     if (!error && data?.user?.email) user = data.user;
   }
-  // Access tokens last ~1h: renew from the refresh cookie.
-  // MUST use a separate client: refreshSession() stores the user session on the client,
+  // Supabase access tokens last ~1h. Renew silently from the refresh cookie.
+  // Use a separate client: refreshSession() stores the user session on the client,
   // which would downgrade `sb` from service-role to an RLS-restricted user.
   if (!user) {
     const refresh = getCookie(request, 'sb_refresh');
@@ -190,6 +192,7 @@ function enforceSize(file, kind) {
   }
 }
 
+// kind: 'image' | 'pdf' | 'media' (image or PDF, detected from the file's MIME type)
 async function uploadToStorage(request, env, sb, folder, kind) {
   await requireAdmin(request, env, sb);
   const form = await request.formData();
@@ -210,7 +213,7 @@ async function uploadToStorage(request, env, sb, folder, kind) {
   const safeName = String(file.name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
   const path = `${folder}/${crypto.randomUUID()}-${safeName}`;
   const { error } = await sb.storage.from('media').upload(path, bytes, { contentType: type, upsert: true });
-  if (error) throw new HttpError(502, 'Upload failed');
+  if (error) throw new HttpError(502, `Upload failed: ${error.message || 'storage error'}`);
   const { data } = sb.storage.from('media').getPublicUrl(path);
   return { url: data.publicUrl, type: actual === 'pdf' ? 'pdf' : 'image' };
 }
@@ -445,25 +448,28 @@ async function handleMessages(request, env, sb, tail) {
     const message = String(body.body || '').trim().slice(0, 5000);
     if (!name || !email || !message) throw new HttpError(400, 'name, email and body are required');
     const { data, error } = await sb.from('messages').insert({ name, email, body: message, read: false }).select('*').single();
-    if (error) throw new HttpError(500, 'Failed to send message');
+    if (error) throw new HttpError(500, error.message?.includes('relation') ? 'Messages table is missing. Run backend/supabase/profile-only.sql in Supabase.' : 'Failed to send message');
     return json(data, 201);
   }
   await requireAdmin(request, env, sb);
   if (request.method === 'GET') {
     const { data, error } = await sb.from('messages').select('*').order('created_at', { ascending: false });
-    if (error) throw new HttpError(500, 'Failed to load messages');
+    if (error) {
+      if (error.message?.includes('relation') || error.code === '42P01') return json([]);
+      throw new HttpError(500, `Failed to load messages: ${error.message || 'unknown error'}`);
+    }
     return json(data || []);
   }
   const id = tail[0];
   if (request.method === 'PUT' || request.method === 'PATCH') {
     const body = await readJson(request);
     const { data, error } = await sb.from('messages').update({ read: body.read !== false }).eq('id', id).select('*').single();
-    if (error) throw new HttpError(500, 'Failed to update message');
+    if (error) throw new HttpError(500, `Failed to update message: ${error.message || 'unknown error'}`);
     return json(data);
   }
   if (request.method === 'DELETE') {
     const { error } = await sb.from('messages').delete().eq('id', id);
-    if (error) throw new HttpError(500, 'Failed to delete message');
+    if (error) throw new HttpError(500, `Failed to delete message: ${error.message || 'unknown error'}`);
     return json({ ok: true });
   }
   throw new HttpError(405, 'Method not allowed');
@@ -472,10 +478,14 @@ async function handleMessages(request, env, sb, tail) {
 async function routeApi(request, env, url) {
   const path = url.pathname.replace(/^\/api\/?/, '/');
   const method = request.method;
+
+  // Health must work even when Supabase is not configured, so it can diagnose that.
   if (path === '/health' && method === 'GET') {
     return json({ ok: true, configured: Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY), adminEmail: Boolean(env.ADMIN_EMAIL), time: now() });
   }
+
   const sb = getSupabase(env);
+
   if (path === '/auth/login' && method === 'POST') return handleLogin(request, env, sb);
   if (path === '/auth/logout' && method === 'POST') { assertCsrf(request); return handleLogout(); }
   if (path === '/auth/me' && method === 'GET') return json({ ok: true, user: await requireAdmin(request, env, sb) });
@@ -532,9 +542,16 @@ class HeadInjector {
   }
 }
 
+// Build a clean request for the assets binding. Never forward the browser's conditional
+// headers (If-None-Match / If-Modified-Since): assets would answer 304 with an empty body and
+// we would wrap that into a blank 200 page.
+function assetRequest(request, path) {
+  return new Request(new URL(path, request.url).toString(), { method: 'GET', headers: { Accept: 'text/html' } });
+}
+
 async function renderHomePage(request, env) {
   const url = new URL(request.url);
-  const assetResp = await env.ASSETS.fetch(new Request(new URL('/', url).toString(), request));
+  const assetResp = await env.ASSETS.fetch(assetRequest(request, '/'));
   let profile = null;
   try {
     const sb = getSupabase(env);
@@ -583,13 +600,14 @@ async function renderHomePage(request, env) {
 
   const headers = new Headers(assetResp.headers);
   headers.set('Content-Type', 'text/html; charset=utf-8');
+  headers.delete('ETag');
   return rewriter.transform(new Response(assetResp.body, { status: 200, headers }));
 }
 
 async function renderArticlePage(request, env) {
   const url = new URL(request.url);
   const slug = String(url.searchParams.get('slug') || '').slice(0, 120);
-  const assetResp = await env.ASSETS.fetch(new Request(new URL('/article.html', url).toString(), request));
+  const assetResp = await env.ASSETS.fetch(assetRequest(request, '/article.html'));
   if (!slug) return new Response(assetResp.body, { status: 200, headers: assetResp.headers });
 
   let article = null;
@@ -655,6 +673,7 @@ async function renderArticlePage(request, env) {
 
   const headers = new Headers(assetResp.headers);
   headers.set('Content-Type', 'text/html; charset=utf-8');
+  headers.delete('ETag');
   return rewriter.transform(new Response(assetResp.body, { status: 200, headers }));
 }
 

@@ -1,7 +1,7 @@
-import { $, el, formatDate, skeleton, errorState, safeHtml, revealOnScroll, toast } from './utils.js';
+import { $, el, formatDate, errorState, safeHtml, revealOnScroll, toast, setInlineLoading, bindSlowHint } from './utils.js';
 import { api } from './api.js';
 import { initTheme } from './theme.js';
-window.addEventListener('api:slow', () => document.querySelectorAll('.state, .loader').forEach(n => { if (n.textContent.includes('Loading') || n.textContent.includes('loading')) n.textContent = 'Waking up the server…'; }));
+bindSlowHint();
 
 async function init() {
   initTheme();
@@ -9,7 +9,7 @@ async function init() {
   const slug = new URLSearchParams(location.search).get('slug');
   const host = $('#article-content');
   if (!slug) return host.replaceChildren(errorState('No article selected.'));
-  skeleton(host, 2, 'row');
+  setInlineLoading(host, 'Loading article…');
   try {
     const a = await api(`/articles/by-slug?slug=${encodeURIComponent(slug)}`);
     document.title = `${a.title} — Lyavala Kevin`;

@@ -1,6 +1,7 @@
-import { $, el } from '/js/utils.js';
+import { $, el, setInlineLoading } from '/js/utils.js';
 import { get, post, put, del } from '/js/api.js';
 import { bindSubmit, formValue, formChecked, textRow, removeRow } from './shared.js';
+import { icon } from '/js/icons.js';
 
 let editing = null;
 
@@ -14,18 +15,19 @@ function fillForm(s) {
 
 async function load() {
   const host = $('#skill-list');
-  host.replaceChildren(el('div', { class: 'loader', text: 'Loading skills…' }));
+  setInlineLoading(host, 'Loading skills…');
   try {
     const list = await get('/skills');
     if (!list.length) return host.replaceChildren(el('p', { class: 'muted', text: 'No skills yet.' }));
-    host.replaceChildren(...list.map(s => textRow(
-      s.name,
-      `${s.category || 'Uncategorised'} · ${s.level ?? 0}%${s.featured ? ' · featured' : ''}`,
-      [
-        Object.assign(el('button', { class: 'btn btn--sm', type: 'button', text: 'Edit' }), { onclick: () => fillForm(s) }),
-        el('button', { class: 'btn btn--sm btn--danger', type: 'button', text: 'Delete', onclick: () => removeRow(`Delete ${s.name}?`, async () => { await del(`/skills/${s.id}`); await load(); }) })
-      ]
-    )));
+    host.replaceChildren(...list.map(s => {
+      const edit = el('button', { class: 'btn btn--sm', type: 'button' });
+      edit.innerHTML = `${icon('edit')}<span>Edit</span>`;
+      edit.addEventListener('click', () => fillForm(s));
+      const delBtn = el('button', { class: 'btn btn--sm btn--danger', type: 'button' });
+      delBtn.innerHTML = `${icon('trash')}<span>Delete</span>`;
+      delBtn.addEventListener('click', () => removeRow(`Delete ${s.name}?`, async () => { await del(`/skills/${s.id}`); await load(); }, { title: 'Delete skill' }));
+      return textRow(s.name, `${s.category || 'Uncategorised'} · ${s.level ?? 0}%${s.featured ? ' · featured' : ''}`, [edit, delBtn]);
+    }));
   } catch (err) { host.replaceChildren(el('p', { class: 'muted', text: err.message })); }
 }
 

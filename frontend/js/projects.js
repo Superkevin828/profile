@@ -1,7 +1,7 @@
-import { $, el, skeleton, emptyState, errorState, revealOnScroll, icon } from './utils.js';
+import { $, el, emptyState, errorState, revealOnScroll, setInlineLoading, bindSlowHint } from './utils.js';
 import { api } from './api.js';
 import { initTheme } from './theme.js';
-window.addEventListener('api:slow', () => document.querySelectorAll('.state, .loader').forEach(n => { if (n.textContent.includes('Loading') || n.textContent.includes('loading')) n.textContent = 'Waking up the server…'; }));
+bindSlowHint();
 
 function card(p) {
   const links = [];
@@ -22,7 +22,7 @@ async function init() {
   initTheme();
   revealOnScroll();
   const host = $('#project-grid');
-  skeleton(host, 6);
+  setInlineLoading(host, 'Loading projects…');
   try {
     const list = await api('/projects');
     if (!list.length) return host.replaceChildren(emptyState('No projects listed yet.'));

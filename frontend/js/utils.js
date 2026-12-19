@@ -1,3 +1,5 @@
+import { icon } from './icons.js';
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -44,31 +46,82 @@ export function skeleton(container, count = 3, kind = 'card') {
   container.replaceChildren(...Array.from({ length: count }, () => el('div', { class: `skeleton skeleton--${kind}`, 'aria-hidden': 'true' })));
 }
 
-export function emptyState(message = 'Nothing here yet.') {
-  return el('div', { class: 'state state--empty', text: message });
+export function skeletonPage() {
+  return el('div', { class: 'skeleton-page', 'aria-hidden': 'true' },
+    el('div', { class: 'skeleton skeleton--line skeleton--lg' }),
+    el('div', { class: 'skeleton skeleton--line' }),
+    el('div', { class: 'skeleton skeleton--line' }),
+    el('div', { class: 'skeleton skeleton--card' })
+  );
+}
+
+export function emptyState(message = 'Nothing here yet.', action) {
+  return el('div', { class: 'state state--empty' },
+    el('div', { class: 'state-icon', html: icon('folder') }),
+    el('p', { class: 'state-title', text: message }),
+    action ? el('button', { class: 'btn btn--primary btn--sm', type: 'button', text: action.label, onclick: action.onClick }) : null
+  );
 }
 
 export function errorState(message = 'Could not load data.', retry) {
   const box = el('div', { class: 'state state--error' },
-    el('p', { text: message }),
+    el('div', { class: 'state-icon', html: icon('alert') }),
+    el('p', { class: 'state-title', text: message }),
     retry ? el('button', { class: 'btn btn--ghost', type: 'button', text: 'Retry', onclick: retry }) : null
   );
   return box;
 }
 
-export function toast(message, kind = 'ok') {
-  const host = document.getElementById('toast-host') || document.body.appendChild(el('div', { id: 'toast-host', class: 'toast-host', 'aria-live': 'polite' }));
-  const node = el('div', { class: `toast toast--${kind}`, role: 'status', text: message });
+export function toast(message, kind = 'ok', opts = {}) {
+  const host = document.getElementById('toast-host') || document.body.appendChild(el('div', { id: 'toast-host', class: 'toast-host', 'aria-live': 'polite', 'aria-atomic': 'false' }));
+  const icons = { ok: 'check', error: 'alert', info: 'spinner' };
+  const node = el('div', { class: `toast toast--${kind}`, role: kind === 'error' ? 'alert' : 'status' });
+  node.innerHTML = `<span class="toast__icon">${icon(icons[kind] || 'check')}</span><span class="toast__msg"></span><button type="button" class="toast__close" aria-label="Dismiss">${icon('close')}</button>`;
+  node.querySelector('.toast__msg').textContent = message;
+  const close = () => { node.classList.remove('is-visible'); setTimeout(() => node.remove(), 220); };
+  node.querySelector('.toast__close').addEventListener('click', close);
   host.append(node);
   requestAnimationFrame(() => node.classList.add('is-visible'));
-  setTimeout(() => {
-    node.classList.remove('is-visible');
-    setTimeout(() => node.remove(), 250);
-  }, 3500);
+  const ms = opts.duration ?? (kind === 'error' ? 5200 : 3200);
+  if (ms > 0) setTimeout(close, ms);
+  return { close };
 }
 
-export function confirmDialog(message) {
-  return window.confirm(message);
+export function confirmDialog({ title = 'Confirm', message = 'Are you sure?', confirmLabel = 'Delete', cancelLabel = 'Cancel', danger = true } = {}) {
+  return new Promise((resolve) => {
+    const overlay = el('div', { class: 'modal-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
+    overlay.innerHTML = `
+      <div class="modal-sheet">
+        <div class="modal-handle" aria-hidden="true"></div>
+        <h2 class="modal-title"></h2>
+        <p class="modal-msg muted"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost" data-cancel></button>
+          <button type="button" class="btn ${danger ? 'btn--danger' : 'btn--primary'}" data-confirm></button>
+        </div>
+      </div>`;
+    overlay.querySelector('.modal-title').textContent = title;
+    overlay.querySelector('.modal-msg').textContent = message;
+    overlay.querySelector('[data-cancel]').textContent = cancelLabel;
+    overlay.querySelector('[data-confirm]').textContent = confirmLabel;
+    const prev = document.activeElement;
+    const done = (v) => { overlay.remove(); document.body.classList.remove('modal-open'); prev?.focus?.(); resolve(v); };
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) done(false); });
+    overlay.querySelector('[data-cancel]').addEventListener('click', () => done(false));
+    overlay.querySelector('[data-confirm]').addEventListener('click', () => done(true));
+    overlay.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') done(false);
+      if (e.key === 'Tab') {
+        const f = [...overlay.querySelectorAll('button')];
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    document.body.append(overlay);
+    document.body.classList.add('modal-open');
+    overlay.querySelector('[data-cancel]').focus();
+  });
 }
 
 export function slugify(text = '') {
@@ -94,54 +147,21 @@ export function revealOnScroll(root = document) {
 }
 
 export function initials(name = '') {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'SK';
 }
 
-export async function compressImage(file, maxSize = 1400, quality = 0.85) {
-  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise((resolve, reject) => {
-      const i = new Image();
-      i.onload = () => resolve(i);
-      i.onerror = reject;
-      i.src = url;
+export function setInlineLoading(container, message = 'Loading…') {
+  container.dataset.loading = 'true';
+  container.replaceChildren(el('div', { class: 'inline-loader', role: 'status', 'aria-live': 'polite' },
+    el('span', { class: 'inline-loader__spinner', html: icon('spinner') }),
+    el('span', { class: 'inline-loader__text', text: message })
+  ));
+}
+
+export function bindSlowHint() {
+  window.addEventListener('api:slow', () => {
+    $$('.inline-loader__text, .loader').forEach(node => {
+      if (/loading/i.test(node.textContent || '')) node.textContent = 'Waking up the server…';
     });
-    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(img.width * scale);
-    canvas.height = Math.round(img.height * scale);
-    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-    if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' });
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-export function icon(name) {
-  const paths = {
-    github: '<path d="M12 .5A11.5 11.5 0 0 0 8.36 23.16c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.66 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.18-1.49 3.14-1.18 3.14-1.18.63 1.57.24 2.73.12 3.02.74.8 1.18 1.82 1.18 3.07 0 4.39-2.69 5.36-5.25 5.65.41.36.78 1.06.78 2.14v3.18c0 .3.2.66.8.55A11.5 11.5 0 0 0 12 .5Z"/>',
-    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/>',
-    location: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    close: '<path d="M18 6 6 18M6 6l12 12"/>',
-    download: '<path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/>',
-    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>',
-    menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
-    chevron: '<path d="m9 18 6-6-6-6"/>',
-    play: '<path d="m8 5 11 7-11 7V5Z"/>'
-  };
-  return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
-}
-
-export function safeHtml(markdown) {
-  if (typeof window.DOMPurify === 'undefined' || typeof window.marked === 'undefined') {
-    return escapeHtml(markdown || '').replace(/\n/g, '<br>');
-  }
-  const raw = window.marked.parse(markdown || '', { gfm: true, breaks: false });
-  return window.DOMPurify.sanitize(raw, { ADD_ATTR: ['target', 'rel'] });
+  });
 }

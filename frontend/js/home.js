@@ -1,8 +1,8 @@
-import { $, el, icon, initials, formatDate, skeleton, emptyState, errorState, revealOnScroll, toast, safeHtml } from './utils.js';
+import { $, el, initials, formatDate, skeleton, emptyState, errorState, revealOnScroll, toast, setInlineLoading, bindSlowHint } from './utils.js';
 import { api, postPublic } from './api.js';
 import { initTheme } from './theme.js';
-window.addEventListener('api:slow', () => document.querySelectorAll('.state, .loader').forEach(n => { if (n.textContent.includes('Loading') || n.textContent.includes('loading')) n.textContent = 'Waking up the server…'; }));
 import { bindStatusRing } from './story.js';
+bindSlowHint();
 
 const roles = ['Full-Stack Developer', 'Computer Engineering Student', 'Systems Builder', 'Embedded Tinkerer'];
 
@@ -44,13 +44,13 @@ function applyProfile(p) {
 
   const dp = $('.dp-button');
   if (p.dp_url) {
-    dp.replaceChildren(el('img', { src: p.dp_url, alt: `${p.name || 'Profile'} profile picture`, width: '126', height: '126' }));
+    dp.replaceChildren(el('img', { src: p.dp_url, alt: `${p.name || 'Profile'} profile picture`, width: '126', height: '126', fetchpriority: 'high', decoding: 'async', loading: 'eager' }));
   } else {
     dp.replaceChildren(el('span', { class: 'dp-fallback', text: initials(p.name || 'LK') }));
   }
   const banner = $('.banner');
   if (p.banner_url && banner) {
-    banner.replaceChildren(el('img', { src: p.banner_url, alt: '', width: '1600', height: '400' }));
+    banner.replaceChildren(el('img', { src: p.banner_url, alt: '', width: '1600', height: '400', fetchpriority: 'high', decoding: 'async', loading: 'eager' }));
   }
 
   const links = {
@@ -69,8 +69,8 @@ function applyProfile(p) {
   if (emailText && p.email) emailText.textContent = p.email;
   const cv = $('.btn-download-cv');
   if (cv) {
-    if (p.cv_url) cv.href = p.cv_url;
-    else cv.classList.add('is-disabled');
+    if (p.cv_url) { cv.href = p.cv_url; cv.hidden = false; cv.removeAttribute('aria-disabled'); }
+    else { cv.href = '#'; cv.setAttribute('aria-disabled', 'true'); cv.classList.add('is-disabled'); }
   }
   bindStatusRing(dp);
 }
@@ -91,37 +91,39 @@ function certCard(c) {
   return el('button', { class: 'card cert-card', type: 'button', 'data-url': c.file_url || '', 'data-type': c.file_type || 'image', 'data-title': c.title },
     c.file_url && c.file_type !== 'pdf'
       ? el('img', { class: 'cert-thumb', src: c.file_url, alt: c.title, loading: 'lazy', width: '400', height: '240' })
-      : el('div', { class: 'cert-thumb cert-thumb--pdf', text: 'PDF' }),
+      : el('div', { class: 'cert-thumb cert-thumb--pdf', text: c.file_type === 'pdf' ? 'PDF' : 'No file' }),
     el('div', { class: 'card-body' },
       el('h3', { class: 'card-title', text: c.title }),
-      el('div', { class: 'card-meta', text: `${c.issuer || ''} ${c.issued_on ? '· ' + formatDate(c.issued_on) : ''}` })
+      el('div', { class: 'card-meta', text: `${c.issuer || ''}${c.issued_on ? ' · ' + formatDate(c.issued_on) : ''}` })
     )
   );
 }
 
 function loadArticles() {
   const host = $('#latest-articles');
-  skeleton(host, 3);
+  setInlineLoading(host, 'Loading articles…');
   api('/articles?limit=3').then(list => {
-    if (!list.length) return host.replaceChildren(emptyState('No articles published yet.'));
+    if (!list.length) return host.replaceChildren(emptyState('No articles published yet.', { label: 'View all articles', onClick: () => location.href='/articles' }));
     host.replaceChildren(...list.slice(0, 3).map(articleCard));
+    revealOnScroll(host);
   }).catch(() => host.replaceChildren(errorState('Articles could not load.', () => loadArticles())));
 }
 
 function loadCertificates() {
   const host = $('#certificates-preview');
-  skeleton(host, 3);
+  setInlineLoading(host, 'Loading certificates…');
   api('/certificates').then(list => {
-    if (!list.length) return host.replaceChildren(emptyState('Certificates will appear here once uploaded.'));
+    if (!list.length) return host.replaceChildren(emptyState('Certificates will appear here once uploaded.', { label: 'See certificates page', onClick: () => location.href='/certificates' }));
     host.replaceChildren(...list.slice(0, 4).map(certCard));
+    revealOnScroll(host);
   }).catch(() => host.replaceChildren(errorState('Certificates could not load.', () => loadCertificates())));
 }
 
 function loadSkills() {
   const host = $('#skills-summary');
-  skeleton(host, 4, 'row');
+  setInlineLoading(host, 'Loading skills…');
   api('/skills/featured').then(list => {
-    if (!list.length) return host.replaceChildren(emptyState('Featured skills will appear here.'));
+    if (!list.length) return host.replaceChildren(emptyState('Featured skills will appear here.', { label: 'Browse skills', onClick: () => location.href='/skills' }));
     host.replaceChildren(...list.map((s, i) => {
       const chip = el('span', { class: 'chip', text: s.name });
       chip.style.animationDelay = `${i * 45}ms`;
@@ -198,12 +200,16 @@ async function init() {
   initLightbox();
   initContact();
   revealOnScroll();
+
+  // Load profile first so DP/banner render ASAP.
+  const profilePromise = api('/profile');
   try {
-    applyProfile(await api('/profile'));
+    applyProfile(await profilePromise);
   } catch (err) {
     console.warn('Profile unavailable:', err.message);
     toast('Some profile content could not load.', 'error');
   }
+
   loadArticles();
   loadCertificates();
   loadSkills();

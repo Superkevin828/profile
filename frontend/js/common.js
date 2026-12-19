@@ -1,8 +1,10 @@
-import { $, $$, toast, revealOnScroll } from '/js/utils.js';
+import { $, $$, toast, revealOnScroll, bindSlowHint } from '/js/utils.js';
 import { initTheme } from '/js/theme.js';
+import { icon } from '/js/icons.js';
 
 initTheme();
 revealOnScroll();
+bindSlowHint();
 
 const year = $('#year');
 if (year) year.textContent = String(new Date().getFullYear());
@@ -27,9 +29,7 @@ function setHamburger(open) {
   if (!hamburger) return;
   hamburger.setAttribute('aria-expanded', String(open));
   hamburger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  hamburger.innerHTML = open
-    ? '<svg class="icon hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
-    : '<svg class="icon hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
+  hamburger.innerHTML = open ? icon('close') : icon('menu');
 }
 
 function openNav() {
@@ -86,10 +86,11 @@ if (hamburger && navLinks) {
 }
 
 $$('[data-share]').forEach(btn => {
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     const label = btn.dataset.share;
     if (label === 'copy') {
-      navigator.clipboard?.writeText(location.href).then(() => toast('Link copied.')).catch(() => toast('Could not copy link.', 'error'));
+      try { await navigator.clipboard?.writeText(location.href); toast('Link copied.', 'ok'); }
+      catch { toast('Could not copy link.', 'error'); }
       return;
     }
     const urls = {
@@ -97,11 +98,5 @@ $$('[data-share]').forEach(btn => {
       linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(location.href)}`
     };
     if (urls[label]) window.open(urls[label], '_blank', 'noopener,noreferrer');
-  });
-});
-
-window.addEventListener('api:slow', () => {
-  $$('.state, .loader').forEach(node => {
-    if (/loading/i.test(node.textContent || '')) node.textContent = 'Waking up the server…';
   });
 });

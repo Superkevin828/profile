@@ -154,3 +154,12 @@ body.has-tabbar .site-footer { padding-bottom: calc(2rem + 72px + var(--safe-bot
   .mobile-tabbar { display: none; }
   body.has-tabbar .site-footer { padding-bottom: calc(2.5rem + var(--safe-bottom)); }
 }
+
+.hero-name { background: linear-gradient(120deg, var(--text) 0%, var(--accent) 55%, var(--text) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@supports not ((background-clip: text) or (-webkit-background-clip: text)) { .hero-name { color: var(--text); } }
+.card { border-radius: 22px; }
+.card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.project-card .card-body, .article-card .card-body { gap: .15rem; }
+.btn { border-radius: 12px; }
+.unread-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--danger); display: inline-block; margin-right: .45rem; box-shadow: 0 0 0 4px rgba(224,72,72,.12); vertical-align: middle; }
+.msg-title { display: inline-flex; align-items: center; gap: .2rem; }

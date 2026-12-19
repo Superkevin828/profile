@@ -35,7 +35,9 @@
   <div class="admin-main">
     <header class="admin-topbar">
       <div>
-        <button class="icon-btn mobile-admin-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="admin-sidebar">☰</button>
+        <button class="icon-btn mobile-admin-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="admin-sidebar">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
         <h1 id="section-title">Overview</h1>
       </div>
       <span class="mono muted">superkevin.dev / admin</span>
@@ -71,9 +73,9 @@
             <button class="btn btn--primary" type="submit">Save profile</button>
           </form>
           <div>
-            <div class="panel"><h2>Display picture</h2><div id="dp-preview"><div class="muted">No DP yet.</div></div><div class="field"><label>Upload DP (max 5 MB)</label><input class="input" id="dp-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div></div>
-            <div class="panel"><h2>Banner</h2><div id="banner-preview"><div class="muted">No banner yet.</div></div><div class="field"><label>Upload banner (max 5 MB)</label><input class="input" id="banner-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div></div>
-            <div class="panel"><h2>CV</h2><div id="cv-preview"></div><div class="field"><label>Upload CV PDF (max 10 MB)</label><input class="input" id="cv-input" type="file" accept="application/pdf"></div></div>
+            <div class="panel"><h2>Display picture</h2><div id="dp-preview"><div class="muted">No DP yet.</div></div><div class="field"><div id="dp-uploader" class="upload-mount"></div></div></div>
+            <div class="panel"><h2>Banner</h2><div id="banner-preview"><div class="muted">No banner yet.</div></div><div class="field"><div id="banner-uploader" class="upload-mount"></div></div></div>
+            <div class="panel"><h2>CV</h2><div id="cv-preview"></div><div class="field"><div id="cv-uploader" class="upload-mount"></div></div></div>
           </div>
         </div>
       </section>
@@ -84,15 +86,18 @@
           <div>
             <form class="panel" id="status-form" novalidate>
               <h2>New status</h2>
-              <div class="row-actions">
-                <button class="btn btn--sm is-active" type="button" data-status-type="text">Text</button>
-                <button class="btn btn--sm" type="button" data-status-type="image">Image</button>
-                <button class="btn btn--sm" type="button" data-status-type="feeling">Feeling</button>
+              <div class="segmented" role="group" aria-label="Status type">
+                <button class="segmented__btn is-active" type="button" data-status-type="text" aria-pressed="true">Text</button>
+                <button class="segmented__btn" type="button" data-status-type="image" aria-pressed="false">Image</button>
+                <button class="segmented__btn" type="button" data-status-type="feeling" aria-pressed="false">Feeling</button>
               </div>
               <div class="field" id="text-field"><label>Text</label><textarea class="textarea" name="text" maxlength="500"></textarea></div>
               <div class="field" id="emoji-field" hidden><label>Emoji</label><input class="input" id="status-emoji" name="emoji" maxlength="16" value="😎"></div>
-              <div class="field" id="image-field" hidden><label>Image URL (optional if uploading)</label><input class="input" name="image_url" type="url"></div>
-              <div class="field" id="image-upload-field"><label>Or upload image</label><input class="input" name="image_file" type="file" accept="image/*"></div>
+              <div class="field" id="image-uploader-wrap" hidden>
+                <label>Status image</label>
+                <div id="status-image-uploader" class="upload-mount"></div>
+                <input id="status-image-url" name="image_url" type="hidden">
+              </div>
               <div class="field" id="color-field"><label>Background</label><div class="color-swatches" id="color-swatches"></div></div>
               <button class="btn btn--primary" type="submit">Post status</button>
             </form>
@@ -120,10 +125,10 @@
             <div class="field"><label>Slug (auto)</label><input class="input" name="slug" maxlength="140"></div>
             <div class="field"><label>Excerpt</label><textarea class="textarea" name="excerpt" maxlength="500"></textarea></div>
             <div class="field"><label>Content (Markdown)</label><textarea class="textarea" name="content"></textarea></div>
-            <div class="field"><label>Cover image URL</label><input class="input" name="cover_url" type="url"></div>
-            <div class="field"><label>Or upload cover</label><input class="input" name="cover_file" type="file" accept="image/*"></div>
+            <div class="field"><label>Cover image URL</label><input class="input" name="cover_url" type="url" placeholder="https://..."></div>
+            <div class="field"><label>Cover image upload</label><div id="article-cover-uploader" class="upload-mount"></div></div>
             <div class="field"><label>Tags (comma separated)</label><input class="input" name="tags"></div>
-            <label class="check"><input type="checkbox" name="published"> Published</label>
+            <label class="switch"><input type="checkbox" name="published"><span class="switch__track" aria-hidden="true"></span><span class="switch__label">Published</span></label>
             <div class="row-actions"><button class="btn btn--primary" type="submit">Save article</button><button class="btn btn--sm" type="button" id="article-reset">New</button></div>
           </form>
           <div>
@@ -142,8 +147,8 @@
             <div class="field"><label>Issuer</label><input class="input" name="issuer" maxlength="160"></div>
             <div class="field"><label>Issued on</label><input class="input" name="issued_on" type="date"></div>
             <div class="field"><label>File type</label><select class="select" name="file_type"><option value="image">Image</option><option value="pdf">PDF</option></select></div>
-            <div class="field"><label>File URL</label><input class="input" name="file_url" type="url"></div>
-            <div class="field"><label>Or upload image/PDF</label><input class="input" name="file" type="file" accept="image/*,application/pdf"></div>
+            <div class="field"><label>File URL</label><input class="input" name="file_url" type="url" placeholder="https://..."></div>
+            <div class="field"><label>Certificate file upload</label><div id="cert-file-uploader" class="upload-mount"></div></div>
             <div class="field"><label>Credential verify URL</label><input class="input" name="credential_url" type="url"></div>
             <div class="field"><label>Sort order</label><input class="input" name="sort_order" type="number" min="0" value="0"></div>
             <div class="row-actions"><button class="btn btn--primary" type="submit">Save certificate</button><button class="btn btn--sm" type="button" id="cert-reset">New</button></div>
@@ -162,7 +167,7 @@
             <div class="field"><label>Level (0–100)</label><input class="input" name="level" type="number" min="0" max="100" value="50"></div>
             <div class="field"><label>Icon key</label><input class="input" name="icon" maxlength="80"></div>
             <div class="field"><label>Sort order</label><input class="input" name="sort_order" type="number" min="0" value="0"></div>
-            <label class="check"><input type="checkbox" name="featured"> Featured on home</label>
+            <label class="switch"><input type="checkbox" name="featured"><span class="switch__track" aria-hidden="true"></span><span class="switch__label">Featured on home</span></label>
             <div class="row-actions"><button class="btn btn--primary" type="submit">Save skill</button><button class="btn btn--sm" type="button" id="skill-reset">New</button></div>
           </form>
           <div class="panel"><h2>All skills</h2><div id="skill-list"></div></div>
@@ -179,8 +184,8 @@
             <div class="field"><label>Tech tags (comma separated)</label><input class="input" name="tech_tags"></div>
             <div class="field"><label>Repo URL</label><input class="input" name="repo_url" type="url"></div>
             <div class="field"><label>Live URL</label><input class="input" name="live_url" type="url"></div>
-            <div class="field"><label>Image URL</label><input class="input" name="image_url" type="url"></div>
-            <div class="field"><label>Or upload image</label><input class="input" name="image_file" type="file" accept="image/*"></div>
+            <div class="field"><label>Image URL</label><input class="input" name="image_url" type="url" placeholder="https://..."></div>
+            <div class="field"><label>Project image upload</label><div id="project-image-uploader" class="upload-mount"></div></div>
             <div class="field"><label>Sort order</label><input class="input" name="sort_order" type="number" min="0" value="0"></div>
             <div class="row-actions"><button class="btn btn--primary" type="submit">Save project</button><button class="btn btn--sm" type="button" id="project-reset">New</button></div>
           </form>

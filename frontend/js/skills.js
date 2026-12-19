@@ -1,7 +1,7 @@
 import { $, el, skeleton, emptyState, errorState, revealOnScroll } from './utils.js';
 import { api } from './api.js';
 import { initTheme } from './theme.js';
-window.addEventListener('api:slow', () => document.querySelectorAll('.state, .loader').forEach(n => { if (n.textContent.includes('Loading') || n.textContent.includes('loading')) n.textContent = 'Waking up the server…'; }));
+bindSlowHint();
 
 const order = ['Frontend', 'Backend', 'Databases', 'Systems/Embedded', 'Desktop', 'Tools'];
 
@@ -21,7 +21,7 @@ async function init() {
   initTheme();
   revealOnScroll();
   const host = $('#skills-grid');
-  skeleton(host, 8);
+  setInlineLoading(host, 'Loading skills…');
   try {
     const list = await api('/skills');
     if (!list.length) return host.replaceChildren(emptyState('No skills listed yet.'));

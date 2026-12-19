@@ -109,3 +109,20 @@ body.nav-open { overflow: hidden; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* Modern UI additions */
+.icon { width: 20px; height: 20px; display: inline-block; flex: 0 0 auto; vertical-align: middle; }
+.icon--spin { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn[disabled], .btn.is-loading { opacity: .65; cursor: not-allowed; transform: none !important; }
+.btn.is-loading { position: relative; }
+.input:invalid { border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+.input::placeholder, .textarea::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
+.skeleton--line { height: 14px; width: 100%; margin: .5rem 0; }
+.skeleton--lg { height: 28px; width: min(320px, 70%); }
+.skeleton-page { display: grid; gap: .75rem; padding: 1rem 0; }
+.inline-loader { display: inline-flex; align-items: center; gap: .75rem; padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--muted); min-height: 52px; }
+.inline-loader__spinner .icon { width: 20px; height: 20px; color: var(--accent); }
+.section-inline-status { margin: .75rem 0 1rem; }
+.state-icon .icon { width: 28px; height: 28px; color: var(--accent); margin-inline: auto; }
+.state-title { margin: .75rem 0 0; }

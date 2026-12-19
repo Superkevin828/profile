@@ -1,7 +1,7 @@
-import { $, el, formatDate, skeleton, emptyState, errorState, revealOnScroll, icon } from './utils.js';
+import { $, el, formatDate, skeleton, emptyState, errorState, revealOnScroll, setInlineLoading, bindSlowHint } from './utils.js';
 import { api } from './api.js';
 import { initTheme } from './theme.js';
-window.addEventListener('api:slow', () => document.querySelectorAll('.state, .loader').forEach(n => { if (n.textContent.includes('Loading') || n.textContent.includes('loading')) n.textContent = 'Waking up the server…'; }));
+bindSlowHint();
 
 let all = [];
 
@@ -26,7 +26,7 @@ function renderArticles() {
     const matchTag = !tag || (a.tags || []).includes(tag);
     return matchQ && matchTag;
   });
-  if (!list.length) return host.replaceChildren(emptyState('No articles match this filter.'));
+  if (!list.length) return host.replaceChildren(emptyState('No articles match this filter.', { label: 'Clear filters', onClick: () => { $('#article-search').value=''; $('#article-tag').value=''; renderArticles(); } }));
   host.replaceChildren(...list.map(card));
   revealOnScroll(host);
 }
@@ -43,7 +43,7 @@ async function init() {
   initTheme();
   revealOnScroll();
   const host = $('#article-grid');
-  skeleton(host, 6);
+  setInlineLoading(host, 'Loading articles…');
   try {
     all = await api('/articles');
     initFilters();

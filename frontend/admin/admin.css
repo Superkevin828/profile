@@ -55,3 +55,21 @@ th { font: 500 .72rem var(--font-mono); color: var(--muted); text-transform: upp
   .admin-grid-2 { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
   .stat-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 }
+
+.admin-nav button { position: relative; gap: .75rem; }
+.admin-nav button .icon { width: 18px; height: 18px; flex: 0 0 auto; }
+.admin-nav__label { flex: 1; }
+.admin-nav__badge { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--danger); color: #fff; font-size: .68rem; font-weight: 700; display: inline-grid; place-items: center; }
+.admin-nav__badge[hidden] { display: none !important; }
+.stat { position: relative; overflow: hidden; }
+.stat::after { content: ''; position: absolute; right: -20px; top: -20px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(245,197,66,.16), transparent 70%); pointer-events: none; }
+.stat.has-unread .num { color: var(--danger); }
+.list-row__main { min-width: 0; }
+.list-row__sub { font-size: .84rem; line-height: 1.6; word-break: break-word; }
+.row-actions .btn .icon { width: 16px; height: 16px; }
+.admin-topbar { gap: 1rem; }
+.panel { border-radius: 22px; }
+.form-card, .panel, .login-card { box-shadow: 0 10px 35px rgba(0,0,0,.2); }
+.table-wrap { border: 1px solid var(--border); border-radius: 14px; }
+#section-title { text-transform: capitalize; }
+.upload-mount { margin-top: .25rem; }
