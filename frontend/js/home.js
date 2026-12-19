@@ -69,8 +69,8 @@ function applyProfile(p) {
   if (emailText && p.email) emailText.textContent = p.email;
   const cv = $('.btn-download-cv');
   if (cv) {
-    if (p.cv_url) { cv.href = p.cv_url; cv.hidden = false; cv.removeAttribute('aria-disabled'); }
-    else { cv.href = '#'; cv.setAttribute('aria-disabled', 'true'); cv.classList.add('is-disabled'); }
+    if (p.cv_url) { cv.href = p.cv_url; cv.hidden = false; }
+    else cv.hidden = true;
   }
   bindStatusRing(dp);
 }

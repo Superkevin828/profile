@@ -1,5 +1,6 @@
 import { api, ApiError } from './api.js';
-import { $, el, icon, timeAgo, escapeHtml } from './utils.js';
+import { $, el, timeAgo, escapeHtml } from './utils.js';
+import { icon } from './icons.js';
 
 const DURATION = 5000;
 let items = [];

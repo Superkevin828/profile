@@ -110,6 +110,7 @@ That same URL serves the website pages and the API.
 - Supabase RLS allows public reads only; writes go through the Worker with service role.
 - `/admin/*` and `/api/*` are `no-store` and admin pages are `noindex`.
 - Rate limiting: the Worker supports a Cloudflare Rate Limiting binding named `RATE_LIMITER` (see `wrangler.toml` comment) and/or add a WAF rate-limit rule for `POST /api/auth/login` and `POST /api/messages`. Do not use in-memory counters in production.
+- The homepage offers the uploaded CV separately from a generated CV. The generated version reads the public profile, skills, projects and certificates at download time; visitors can save it as PDF from the browser print dialog.
 
 ## Content Kevin still needs to upload
 

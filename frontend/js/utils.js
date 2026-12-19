@@ -25,6 +25,12 @@ export function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
+export function safeHtml(markdown = '') {
+  const source = String(markdown);
+  if (!window.marked || typeof window.marked.parse !== 'function' || !window.DOMPurify) return escapeHtml(source);
+  return window.DOMPurify.sanitize(window.marked.parse(source));
+}
+
 export function formatDate(value, opts = { year: 'numeric', month: 'short', day: 'numeric' }) {
   if (!value) return '';
   const d = new Date(value);
