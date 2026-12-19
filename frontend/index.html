@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="index,follow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lyavala Kevin — Full-Stack Developer</title>
+  <meta name="description" content="Portfolio of Lyavala Kevin (Superkevin), full-stack developer and computer engineering student at Busitema University, Uganda.">
+  <meta name="theme-color" content="#080b10">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lyavala Kevin — Full-Stack Developer">
+  <meta property="og:description" content="Web apps, desktop software and low-level systems by Superkevin.">
+  <meta property="og:image" content="https://lkevin.profile45.workers.dev/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/story.css">
+  <script type="module" src="/js/common.js"></script>
+  <script type="module" src="/js/home.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="/"><span class="brand-mark">&gt;_</span> superkevin<span class="text-accent">.dev</span></a>
+      <div class="nav-links" id="nav-links">
+        <a href="/#about">About</a>
+        <a href="/projects">Projects</a>
+        <a href="/articles">Articles</a>
+        <a href="/certificates">Certificates</a>
+        <a href="/skills">Skills</a>
+        <a href="/#contact">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme" title="Theme">
+          <span class="mono">◐</span>
+        </button>
+        <button class="icon-btn hamburger hamburger-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="icon hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-name">
+      <div class="banner" role="img" aria-label="Profile banner"></div>
+      <div class="container hero-content">
+        <div class="identity">
+          <div class="dp-wrap">
+            <button class="dp-button" type="button" aria-label="Open profile picture">
+              <span class="dp-fallback">LK</span>
+            </button>
+          </div>
+          <div class="hero-copy">
+            <p class="eyebrow hero-eyebrow" id="hero-location"><span class="mono">//</span> <span class="hero-location">Jinja, Uganda</span></p>
+            <h1 id="hero-name" class="hero-name">Lyavala Kevin</h1>
+            <p class="role-line"><span class="typed"></span><span class="cursor" aria-hidden="true">_</span></p>
+            <div class="feeling-line" aria-label="Current feeling"></div>
+            <p class="hero-bio">Full-stack developer and computer engineering student at Busitema University. I build web apps, desktop software and low-level systems, from Node.js backends to C and embedded projects.</p>
+            <div class="hero-meta">
+              <span><span class="icon" aria-hidden="true">◉</span> Busitema University · BCT</span>
+              <span><span class="icon" aria-hidden="true">⌘</span> Open to collaborations</span>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn--primary" href="#contact">Let's talk <span aria-hidden="true">→</span></a>
+              <a class="btn link-github" href="https://github.com/Superkevin828" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a class="btn btn-download-cv" href="#" target="_blank" rel="noopener noreferrer">Download CV ↓</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about" data-reveal>
+      <div class="container">
+        <div class="section-head">
+          <div><p class="eyebrow">01 / toolkit</p><h2>What I work with</h2><p>Featured technologies from the browser down to bare metal. Full list on the skills page.</p></div>
+          <a class="btn btn--sm" href="/skills">All skills →</a>
+        </div>
+        <div class="skills-strip" id="skills-summary"><div class="skeleton skeleton--row"></div></div>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="container">
+        <div class="section-head">
+          <div><p class="eyebrow">02 / writing</p><h2>Latest articles</h2><p>Notes on building software, systems and everything in between.</p></div>
+          <a class="btn btn--sm" href="/articles">View all →</a>
+        </div>
+        <div class="grid grid--3" id="latest-articles"></div>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="container">
+        <div class="section-head">
+          <div><p class="eyebrow">03 / proof</p><h2>Certificates</h2><p>Credentials and course completions, added as they are earned.</p></div>
+          <a class="btn btn--sm" href="/certificates">View all →</a>
+        </div>
+        <div class="cert-strip" id="certificates-preview"></div>
+      </div>
+    </section>
+
+    <section class="section" id="contact" data-reveal>
+      <div class="container contact-grid">
+        <div>
+          <p class="eyebrow">04 / contact</p>
+          <h2>Let's build something.</h2>
+          <p class="muted">Have a project, role or idea? Send a message and it lands straight in my admin dashboard.</p>
+          <div class="contact-links">
+            <a class="contact-link link-email" href="mailto:lyavalakevin@gmail.com"><span aria-hidden="true">@</span><span class="email-text">lyavalakevin@gmail.com</span></a>
+            <a class="contact-link link-github" href="https://github.com/Superkevin828" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">GH</span> github.com/Superkevin828</a>
+            <a class="contact-link link-linkedin" href="#" target="_blank" rel="noopener noreferrer" hidden><span aria-hidden="true">in</span> LinkedIn</a>
+            <a class="contact-link link-whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden><span aria-hidden="true">WA</span> WhatsApp</a>
+          </div>
+        </div>
+        <form class="form-card" id="contact-form" novalidate>
+          <div class="field"><label for="c-name">Name</label><input class="input" id="c-name" name="name" required maxlength="120" placeholder="Your name"></div>
+          <div class="field"><label for="c-email">Email</label><input class="input" id="c-email" name="email" type="email" required maxlength="200" placeholder="you@example.com"></div>
+          <div class="field"><label for="c-body">Message</label><textarea class="textarea" id="c-body" name="body" required maxlength="3000" placeholder="Tell me about your project..."></textarea></div>
+          <button class="btn btn--primary" type="submit">Send message →</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="mono">© <span id="year"></span> Lyavala Kevin · built with HTML, CSS & JS</span>
+      <a href="/admin/login" class="mono muted">Admin</a>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Media viewer" aria-hidden="true">
+    <button class="icon-btn lightbox-close" type="button" aria-label="Close">✕</button>
+    <div class="lightbox-stage"></div>
+    <a class="btn lightbox-download" href="#" download hidden>Download</a>
+  </div>
+</body>
+</html>

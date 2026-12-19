@@ -1,0 +1,27 @@
+name = "lkevin"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "../frontend"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*", "/article", "/sitemap.xml", "/", "/index.html"]
+
+[vars]
+SUPABASE_URL = "https://vorbsaekbtxhsgupeqqp.supabase.co"
+ADMIN_EMAIL = "lyavalakevin@gmail.com"
+SITE_URL = "https://lkevin.profile45.workers.dev"
+
+# Secrets (set with: npx wrangler secret put NAME):
+# SUPABASE_SERVICE_ROLE_KEY
+# (optional) SUPABASE_ANON_KEY if used
+#
+# Rate limiting (production): configure a Workers Rate Limiting binding named
+# RATE_LIMITER (Cloudflare dashboard > Worker > Bindings > Rate limiting) e.g.
+#   name = "RATE_LIMITER"
+#   namespace_id = "<id>"
+#   simple = { limit = 20, period = 60 }
+# Or add a Cloudflare WAF rate-limit rule for POST /api/auth/login and
+# POST /api/messages. The Worker enforces limits when RATE_LIMITER is bound.

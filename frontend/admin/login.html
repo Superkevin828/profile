@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin login — Lyavala Kevin</title><meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/admin/admin.css">
+  <script type="module" src="/js/common.js"></script>
+  <script type="module" src="/admin/js/login.js"></script>
+</head>
+<body>
+  <main class="login-wrap">
+    <form class="login-card" id="login-form" novalidate>
+      <p class="eyebrow">restricted access</p>
+      <h1>Admin</h1>
+      <p class="muted">Single-account dashboard. Public sign-ups are disabled.</p>
+      <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn--primary" type="submit">Sign in →</button>
+      <p class="muted mono">Session stored in an httpOnly cookie. No keys in the browser.</p>
+    </form>
+  </main>
+</body></html>

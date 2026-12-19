@@ -1,0 +1,30 @@
+# Global security headers and default cache policy.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; frame-src https://*.supabase.co; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Cache-Control: public, max-age=0
+
+# HTML documents should always revalidate.
+/*.html
+  Cache-Control: public, max-age=0
+
+# Admin pages: never index or cache.
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+# Static assets.
+/css/*
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
+
+/js/*
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
+
+/assets/*
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
